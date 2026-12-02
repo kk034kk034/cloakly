@@ -145,6 +145,7 @@ jobs:
           releaseFiles: apps/mobile/build/app/outputs/bundle/release/app-release.aab
           track: internal
           status: completed
+          changesNotSentForReview: true
 
   ios:
     if: ${{ github.event_name == 'push' || inputs.platform == 'both' || inputs.platform == 'ios' }}
