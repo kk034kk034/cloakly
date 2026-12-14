@@ -93,6 +93,9 @@ def placeholder_hits(roots: list[Path]) -> list[Path]:
         for path in root.rglob("*"):
             if not path.is_file():
                 continue
+            # Store images (PNG/JPEG) live under the metadata folders; only scan text.
+            if path.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".mp4"}:
+                continue
             if "REPLACE_ME" in path.read_text(encoding="utf-8"):
                 hits.append(path)
     return hits
