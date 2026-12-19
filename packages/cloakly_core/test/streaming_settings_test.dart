@@ -34,6 +34,14 @@ void main() {
     },
   );
 
+  test('saved retiring chat models migrate to gpt-6-luna', () async {
+    SharedPreferences.setMockInitialValues({
+      'cloakly.chatModel': 'gpt-4o-mini',
+    });
+    final loaded = await SettingsRepository().load();
+    expect(loaded.chatModel, 'gpt-6-luna');
+  });
+
   testWidgets(
     'streaming settings fit a narrow screen and keep secrets obscured',
     (tester) async {
