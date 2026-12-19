@@ -219,6 +219,7 @@
     }
   },
   "phoneNoRemoteAudio": "手機無法擷取會議裡的對方聲音，請用電腦版。",
+  "mobileAudioMissingWarning": "目前沒有收到麥克風聲音。LINE／電話通話或藍牙耳機可能讓其他 App 無法使用麥克風。畫面仍顯示錄音中，但逐字稿可能是空的。聲音恢復後這則提醒會自動消失。",
   "streamHintRemote": "串流轉寫：你是「我」，對方在同一連線內持續區分。灰色文字與人物標籤可能更新。",
   "streamHintRoom": "串流轉寫：同一支麥克風內持續區分發言人。灰色文字與人物標籤可能更新。",
   "suggestionNeedsOpenAi": "逐字稿可繼續使用；回答建議需要 OpenAI API 金鑰。",

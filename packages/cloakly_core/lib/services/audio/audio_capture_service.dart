@@ -16,6 +16,8 @@ abstract class MeetingAudioCapture {
     required String wavPath,
     required void Function(Uint8List pcm) onPcm,
     required void Function() onUtteranceEnd,
+    void Function(Object error)? onError,
+    void Function()? onDone,
   });
 
   Future<void> pause();
@@ -43,6 +45,8 @@ class AudioCaptureService implements MeetingAudioCapture {
     required String wavPath,
     required void Function(Uint8List pcm) onPcm,
     required void Function() onUtteranceEnd,
+    void Function(Object error)? onError,
+    void Function()? onDone,
     double rmsThreshold = 0.018,
   }) async {
     await stop();
@@ -74,14 +78,22 @@ class AudioCaptureService implements MeetingAudioCapture {
       ),
     );
 
-    _sub = stream.listen((pcm) {
-      final chunk = Uint8List.fromList(pcm);
-      _lastChunkAt = DateTime.now();
-      _wav.add(chunk);
-      onPcm(chunk);
+    _sub = stream.listen(
+      (pcm) {
+        final chunk = Uint8List.fromList(pcm);
+        _lastChunkAt = DateTime.now();
+        _wav.add(chunk);
+        onPcm(chunk);
 
-      vad.accept(chunk, onUtteranceEnd: onUtteranceEnd);
-    });
+        vad.accept(chunk, onUtteranceEnd: onUtteranceEnd);
+      },
+      onError: (Object error) {
+        onError?.call(error);
+      },
+      onDone: () {
+        onDone?.call();
+      },
+    );
   }
 
   @override

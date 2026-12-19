@@ -391,6 +391,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This phone cannot capture the other side of a call. Use the desktop app.';
 
   @override
+  String get mobileAudioMissingWarning =>
+      'No microphone audio is arriving. A LINE or phone call, or a Bluetooth headset, may be blocking other apps from the mic. The screen still looks like it is recording, but the transcript may stay empty. This warning clears automatically when audio returns.';
+
+  @override
   String get streamHintRemote =>
       'Live transcript: you are “Me”, and other people stay separated on the same connection. Gray text and speaker labels may still change.';
 

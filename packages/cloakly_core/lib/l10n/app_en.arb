@@ -219,6 +219,7 @@
     }
   },
   "phoneNoRemoteAudio": "This phone cannot capture the other side of a call. Use the desktop app.",
+  "mobileAudioMissingWarning": "No microphone audio is arriving. A LINE or phone call, or a Bluetooth headset, may be blocking other apps from the mic. The screen still looks like it is recording, but the transcript may stay empty. This warning clears automatically when audio returns.",
   "streamHintRemote": "Live transcript: you are “Me”, and other people stay separated on the same connection. Gray text and speaker labels may still change.",
   "streamHintRoom": "Live transcript: speakers stay separated on one microphone. Gray text and speaker labels may still change.",
   "suggestionNeedsOpenAi": "The transcript keeps working. Answer suggestions need an OpenAI API key.",

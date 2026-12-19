@@ -1,5 +1,6 @@
 import 'package:cloakly_core/features/session/session_controller.dart';
 import 'package:cloakly_core/l10n/cloakly_locale.dart';
+import 'package:cloakly_core/widgets/capture_notices.dart';
 import 'package:cloakly_core/widgets/meeting_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -137,6 +138,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                     content: Text(session.error!),
                     actions: const [SizedBox.shrink()],
                   ),
+                if (session.audioWarning != null)
+                  AudioMissingBanner(message: session.audioWarning!),
                 if (session.isDemo)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),

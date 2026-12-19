@@ -753,6 +753,12 @@ abstract class AppLocalizations {
   /// **'手機無法擷取會議裡的對方聲音，請用電腦版。'**
   String get phoneNoRemoteAudio;
 
+  /// No description provided for @mobileAudioMissingWarning.
+  ///
+  /// In zh_Hant, this message translates to:
+  /// **'目前沒有收到麥克風聲音。LINE／電話通話或藍牙耳機可能讓其他 App 無法使用麥克風。畫面仍顯示錄音中，但逐字稿可能是空的。聲音恢復後這則提醒會自動消失。'**
+  String get mobileAudioMissingWarning;
+
   /// No description provided for @streamHintRemote.
   ///
   /// In zh_Hant, this message translates to:

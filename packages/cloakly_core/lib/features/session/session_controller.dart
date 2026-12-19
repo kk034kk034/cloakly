@@ -7,10 +7,12 @@ import 'package:cloakly_core/l10n/cloakly_locale.dart';
 import 'package:cloakly_core/data/models/models.dart';
 import 'package:cloakly_core/services/audio/aac_encoder.dart';
 import 'package:cloakly_core/services/audio/audio_capture_service.dart';
+import 'package:cloakly_core/services/audio/audio_health_monitor.dart';
 import 'package:cloakly_core/services/audio/pcm_vad.dart';
 import 'package:cloakly_core/services/audio/pcm_wav_writer.dart';
 import 'package:cloakly_core/services/audio/recording_keep_alive.dart';
 import 'package:cloakly_core/services/audio/system_audio_capture.dart';
+import 'package:cloakly_core/services/stt/echo_deduplicator.dart';
 import 'package:cloakly_core/services/stt/stt_engine.dart';
 import 'package:cloakly_core/state/project_provider.dart';
 import 'package:cloakly_core/state/providers.dart';
@@ -59,6 +61,7 @@ class SessionState {
     required this.busyHint,
     required this.systemAudioOn,
     this.systemAudioHint,
+    this.audioWarning,
     this.projectName,
     this.startedAt,
     this.startupStep = SessionStartupStep.none,
@@ -77,6 +80,7 @@ class SessionState {
   final bool busyHint;
   final bool systemAudioOn;
   final String? systemAudioHint;
+  final String? audioWarning;
   final String? projectName;
   final DateTime? startedAt;
   final SessionStartupStep startupStep;
@@ -98,6 +102,7 @@ class SessionState {
     busyHint: false,
     systemAudioOn: false,
     systemAudioHint: null,
+    audioWarning: null,
     projectName: null,
     startedAt: null,
     startupStep: SessionStartupStep.none,
@@ -117,11 +122,13 @@ class SessionState {
     bool? busyHint,
     bool? systemAudioOn,
     String? systemAudioHint,
+    String? audioWarning,
     String? projectName,
     DateTime? startedAt,
     SessionStartupStep? startupStep,
     bool clearError = false,
     bool clearPartial = false,
+    bool clearAudioWarning = false,
   }) {
     return SessionState(
       phase: phase ?? this.phase,
@@ -137,6 +144,9 @@ class SessionState {
       busyHint: busyHint ?? this.busyHint,
       systemAudioOn: systemAudioOn ?? this.systemAudioOn,
       systemAudioHint: systemAudioHint ?? this.systemAudioHint,
+      audioWarning: clearAudioWarning
+          ? null
+          : (audioWarning ?? this.audioWarning),
       projectName: projectName ?? this.projectName,
       startedAt: startedAt ?? this.startedAt,
       startupStep: startupStep ?? this.startupStep,
@@ -174,6 +184,11 @@ class SessionController extends Notifier<SessionState> {
   int _pendingPcmBytes = 0;
   bool _forwardMicAudio = false;
   DateTime? _captureStartedAt;
+  final _echo = EchoDeduplicator();
+  final _audioHealth = AudioHealthMonitor();
+  bool _dualLane = false;
+  bool _monitorMobileAudio = false;
+  SttLane _micLane = SttLane.room;
 
   static const _connectBudget = Duration(seconds: 22);
   static const _pendingPcmCapBytes = pcmBytesPerSecond * 22;
@@ -207,6 +222,11 @@ class SessionController extends Notifier<SessionState> {
     _pendingPcmBytes = 0;
     _forwardMicAudio = false;
     _captureStartedAt = null;
+    _echo.reset();
+    _audioHealth.stop();
+    _dualLane = false;
+    _monitorMobileAudio = false;
+    _micLane = SttLane.room;
     state = state.copyWith(
       busyHint: true,
       clearError: true,
@@ -285,6 +305,8 @@ class SessionController extends Notifier<SessionState> {
           wavPath: _micTempPath!,
           onPcm: _onMicPcm,
           onUtteranceEnd: () => unawaited(_micStt?.flush()),
+          onError: (_) => _onMicStreamInterrupted(),
+          onDone: _onMicStreamInterrupted,
         );
         _throwIfCancelled();
       }
@@ -304,7 +326,7 @@ class SessionController extends Notifier<SessionState> {
               elapsedMs: _elapsedSinceCapture,
             );
             _systemSttSub = _systemStt!.events.listen(
-              _onTranscript,
+              (event) => _onTranscript(event, lane: SttLane.remote),
               onError: (error) {
                 if (_disposed) return;
                 state = state.copyWith(error: error.toString());
@@ -323,6 +345,7 @@ class SessionController extends Notifier<SessionState> {
               );
             });
             systemOn = true;
+            _dualLane = true;
           } catch (error) {
             if (error is SessionStartCancelled) rethrow;
             await _systemPcmSub?.cancel();
@@ -340,13 +363,14 @@ class SessionController extends Notifier<SessionState> {
         systemHint = CloaklyLocale.strings.phoneNoRemoteAudio;
       }
 
+      _micLane = systemOn ? SttLane.self : SttLane.room;
       _micStt = sttFactory(
         settings,
-        lane: systemOn ? SttLane.self : SttLane.room,
+        lane: _micLane,
         elapsedMs: _elapsedSinceCapture,
       );
       _micSttSub = _micStt!.events.listen(
-        _onTranscript,
+        (event) => _onTranscript(event, lane: _micLane),
         onError: (error) {
           if (_disposed) return;
           state = state.copyWith(error: error.toString());
@@ -370,9 +394,14 @@ class SessionController extends Notifier<SessionState> {
       final liveAt = DateTime.now();
       _startedAt = liveAt;
       _ticker?.cancel();
+      _monitorMobileAudio = !isDemo && ref.read(mobileCapturePlatformProvider);
+      if (_monitorMobileAudio) {
+        _audioHealth.start(liveAt);
+      }
       _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
         if (_startedAt == null || state.phase != SessionPhase.live) return;
         state = state.copyWith(elapsed: DateTime.now().difference(_startedAt!));
+        _refreshAudioWarning();
       });
       await repo.upsertMeeting(
         Meeting(
@@ -404,6 +433,7 @@ class SessionController extends Notifier<SessionState> {
           systemOn: systemOn,
           fallback: systemHint,
         ),
+        audioWarning: null,
         projectName: project?.name,
         startedAt: liveAt,
         startupStep: SessionStartupStep.none,
@@ -529,6 +559,10 @@ class SessionController extends Notifier<SessionState> {
   }
 
   void _onMicPcm(Uint8List pcm) {
+    if (_monitorMobileAudio) {
+      _audioHealth.onChunk(pcm, DateTime.now());
+      _refreshAudioWarning();
+    }
     if (pcm.isEmpty) return;
     if (_forwardMicAudio) {
       _micStt?.addAudio(pcm);
@@ -576,11 +610,39 @@ class SessionController extends Notifier<SessionState> {
     return fallback;
   }
 
+  void _onMicStreamInterrupted() {
+    if (_disposed || !_monitorMobileAudio) return;
+    _audioHealth.onInterrupted();
+    _refreshAudioWarning();
+  }
+
+  void _refreshAudioWarning() {
+    if (!_monitorMobileAudio || _disposed) return;
+    if (state.phase != SessionPhase.live) {
+      if (state.audioWarning != null) {
+        state = state.copyWith(clearAudioWarning: true);
+      }
+      return;
+    }
+    final issue = _audioHealth.evaluate(DateTime.now());
+    if (issue == AudioHealthIssue.none) {
+      if (state.audioWarning != null) {
+        state = state.copyWith(clearAudioWarning: true);
+      }
+      return;
+    }
+    final warning = CloaklyLocale.strings.mobileAudioMissingWarning;
+    if (state.audioWarning != warning) {
+      state = state.copyWith(audioWarning: warning);
+    }
+  }
+
   Future<void> pause() async {
     if (state.phase != SessionPhase.live) return;
     await _audio.pause();
     await RecordingKeepAlive.stop();
-    state = state.copyWith(phase: SessionPhase.paused);
+    _audioHealth.pause();
+    state = state.copyWith(phase: SessionPhase.paused, clearAudioWarning: true);
     await Future.wait([
       if (_micStt != null) _micStt!.flush(),
       if (_systemStt != null) _systemStt!.flush(),
@@ -592,7 +654,8 @@ class SessionController extends Notifier<SessionState> {
     if (state.phase != SessionPhase.paused) return;
     await RecordingKeepAlive.start();
     await _audio.resume();
-    state = state.copyWith(phase: SessionPhase.live);
+    _audioHealth.resume(DateTime.now());
+    state = state.copyWith(phase: SessionPhase.live, clearAudioWarning: true);
   }
 
   Future<void> addNote(String text) async {
@@ -644,7 +707,11 @@ class SessionController extends Notifier<SessionState> {
 
   Future<String?> stopAndWrapUp() async {
     if (state.meetingId.isEmpty) return null;
-    state = state.copyWith(phase: SessionPhase.wrappingUp, busyHint: true);
+    state = state.copyWith(
+      phase: SessionPhase.wrappingUp,
+      busyHint: true,
+      clearAudioWarning: true,
+    );
     await _disposeCapture();
 
     final reportUsage = ref.read(sessionUsageReporterProvider);
@@ -700,7 +767,7 @@ class SessionController extends Notifier<SessionState> {
     return state.meetingId;
   }
 
-  void _onTranscript(TranscriptEvent event) {
+  void _onTranscript(TranscriptEvent event, {required SttLane lane}) {
     if (_disposed ||
         (state.phase != SessionPhase.live &&
             state.phase != SessionPhase.paused &&
@@ -710,6 +777,7 @@ class SessionController extends Notifier<SessionState> {
     final elapsedMs = state.elapsed.inMilliseconds;
     final speaker = event.speakerLabel ?? speakerLabelFor(event.speakerIndex);
     if (event.isRemoved && event.utteranceId != null) {
+      _echo.forget(event.utteranceId!);
       state = state.copyWith(
         lines: state.lines
             .where((line) => line.id != event.utteranceId || line.isFinal)
@@ -718,12 +786,40 @@ class SessionController extends Notifier<SessionState> {
       return;
     }
 
+    final String id;
     if (!event.isFinal) {
-      final id =
+      id =
           event.utteranceId ??
           _livePartialIds[event.speakerIndex] ??
           _uuid.v4();
       if (event.utteranceId == null) _livePartialIds[event.speakerIndex] = id;
+    } else {
+      id =
+          event.utteranceId ??
+          _livePartialIds.remove(event.speakerIndex) ??
+          _uuid.v4();
+    }
+
+    if (_dualLane) {
+      final segment = EchoSegment(
+        id: id,
+        text: event.text,
+        startMs: event.startMs ?? elapsedMs,
+        endMs: event.endMs ?? elapsedMs,
+        isFinal: event.isFinal,
+      );
+      if (lane == SttLane.self) {
+        if (_echo.acceptSelf(segment)) {
+          _dropSelfLines({id});
+          return;
+        }
+      } else if (lane == SttLane.remote) {
+        final dropped = _echo.acceptRemote(segment);
+        if (dropped.isNotEmpty) _dropSelfLines(dropped.toSet());
+      }
+    }
+
+    if (!event.isFinal) {
       final line = TranscriptLine(
         id: id,
         meetingId: state.meetingId,
@@ -741,10 +837,6 @@ class SessionController extends Notifier<SessionState> {
       return;
     }
 
-    final id =
-        event.utteranceId ??
-        _livePartialIds.remove(event.speakerIndex) ??
-        _uuid.v4();
     final line = TranscriptLine(
       id: id,
       meetingId: state.meetingId,
@@ -817,6 +909,31 @@ class SessionController extends Notifier<SessionState> {
     }
   }
 
+  void _dropSelfLines(Set<String> ids) {
+    if (ids.isEmpty) return;
+    final remaining = state.lines
+        .where((line) => !ids.contains(line.id))
+        .toList();
+    if (remaining.length != state.lines.length) {
+      state = state.copyWith(lines: remaining, clearPartial: true);
+    }
+    for (final id in ids) {
+      _livePartialIds.removeWhere((_, value) => value == id);
+      final write = ref.read(meetingRepositoryProvider).deleteLine(id);
+      _lineWrites.add(write);
+      unawaited(
+        write.then<void>(
+          (_) {
+            _lineWrites.remove(write);
+          },
+          onError: (Object _) {
+            _lineWrites.remove(write);
+          },
+        ),
+      );
+    }
+  }
+
   List<TranscriptLine> _upsertLine(
     List<TranscriptLine> lines,
     TranscriptLine line,
@@ -836,6 +953,10 @@ class SessionController extends Notifier<SessionState> {
     _pendingPcm.clear();
     _pendingPcmBytes = 0;
     _captureStartedAt = null;
+    _audioHealth.stop();
+    _echo.reset();
+    _dualLane = false;
+    _monitorMobileAudio = false;
     await _systemPcmSub?.cancel();
     _systemPcmSub = null;
     await _systemWav.close();
