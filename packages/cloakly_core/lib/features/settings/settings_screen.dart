@@ -1,3 +1,4 @@
+import 'package:cloakly_core/core/constants.dart';
 import 'package:cloakly_core/features/settings/language_setting.dart';
 import 'package:cloakly_core/features/settings/theme_mode_setting.dart';
 import 'package:cloakly_core/l10n/cloakly_locale.dart';
@@ -111,9 +112,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         .copyWith(
           sonioxApiKey: _sonioxKey.text.trim(),
           openaiApiKey: _openaiKey.text.trim(),
-          chatModel: _chatModel.text.trim().isEmpty
-              ? 'gpt-4o-mini'
-              : _chatModel.text.trim(),
+          chatModel: resolveOpenAiChatModel(_chatModel.text),
           captureSystemAudio: _captureSystemAudio,
         );
     await ref.read(settingsProvider.notifier).update(next);

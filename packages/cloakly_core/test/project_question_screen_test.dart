@@ -49,7 +49,7 @@ class TestAi implements AiService {
     return AiTextResult(
       pending == null ? '登入尚未完成 [S1]。' : await pending!.future,
       usage: const AiUsage(
-        model: 'gpt-4o-mini',
+        model: 'gpt-6-luna',
         inputTokens: 1000,
         outputTokens: 100,
       ),

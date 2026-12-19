@@ -74,5 +74,29 @@ const numChannels = 1;
 const pcmBytesPerSecond = sampleRate * numChannels * 2;
 
 const openaiApiBaseUrl = 'https://api.openai.com/v1';
+const openaiChatModel = 'gpt-6-luna';
 const openaiTranscribeModel = 'gpt-4o-mini-transcribe';
 const openaiDiarizeModel = 'gpt-4o-transcribe-diarize';
+
+/// Chat Completions IDs that OpenAI retires on 2027-01-14.
+/// Speech models such as [openaiTranscribeModel] are not in this set.
+const retiringOpenAiChatModels = {
+  'gpt-4o',
+  'gpt-4o-2024-08-06',
+  'gpt-4o-2024-11-20',
+  'gpt-4o-mini',
+  'gpt-4o-mini-2024-07-18',
+  'gpt-4.1',
+  'gpt-4.1-2025-04-14',
+  'gpt-4.1-mini',
+  'gpt-4.1-mini-2025-04-14',
+};
+
+/// Maps empty or retiring GPT-4o / GPT-4.1 chat IDs to [openaiChatModel].
+String resolveOpenAiChatModel(String? model) {
+  final trimmed = model?.trim() ?? '';
+  if (trimmed.isEmpty || retiringOpenAiChatModels.contains(trimmed)) {
+    return openaiChatModel;
+  }
+  return trimmed;
+}

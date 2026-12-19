@@ -236,7 +236,7 @@ class AppSettings {
 
   factory AppSettings.defaults() => const AppSettings(
     openaiApiKey: '',
-    chatModel: 'gpt-4o-mini',
+    chatModel: openaiChatModel,
     language: 'zh',
     personalContext: '',
     autoTrigger: AutoTrigger.questions,

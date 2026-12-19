@@ -6,7 +6,7 @@
 - 接收 RevenueCat webhook，向 REST API 讀取目前 subscriber 狀態後更新 entitlement
 - 以資料庫交易保留免費或付費會議額度
 - 簽發單次使用、最長 30 分鐘的 Soniox temporary API key
-- 代理 OpenAI 回答建議與會議摘要
+- 代理 OpenAI 回答建議與會議摘要（Chat Completions 預設 `gpt-6-luna`，`reasoning_effort` 為 `none`）
 
 桌面版不呼叫這套後端。後端程式碼可以公開，但下列值只能配置在部署環境的 Secrets：
 
@@ -28,6 +28,9 @@ supabase db push
 
 supabase secrets set SONIOX_API_KEY=<server-key>
 supabase secrets set OPENAI_API_KEY=<server-key>
+# 選填。未設定時 Edge Functions 使用 gpt-6-luna。
+# 若仍指向 gpt-4o、gpt-4o-mini、gpt-4.1 或 gpt-4.1-mini（含日期快照），執行時會改送到 gpt-6-luna。
+# supabase secrets set OPENAI_CHAT_MODEL=gpt-6-luna
 supabase secrets set REVENUECAT_SECRET_API_KEY=<server-key>
 supabase secrets set REVENUECAT_WEBHOOK_AUTH="Bearer <random-secret>"
 supabase secrets set REVENUECAT_ENTITLEMENT_ID=pro

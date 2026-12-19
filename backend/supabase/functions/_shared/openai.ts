@@ -13,29 +13,73 @@ export type CompletionResult = {
   usage: { model: string; inputTokens: number; outputTokens: number };
 };
 
-export async function complete(options: CompletionOptions): Promise<CompletionResult> {
-  const model = Deno.env.get("OPENAI_CHAT_MODEL")?.trim() || "gpt-4o-mini";
+export const DEFAULT_OPENAI_CHAT_MODEL = "gpt-6-luna";
+
+/** Chat Completions IDs that OpenAI retires on 2027-01-14. Speech models are excluded. */
+export const RETIRING_OPENAI_CHAT_MODELS = new Set([
+  "gpt-4o",
+  "gpt-4o-2024-08-06",
+  "gpt-4o-2024-11-20",
+  "gpt-4o-mini",
+  "gpt-4o-mini-2024-07-18",
+  "gpt-4.1",
+  "gpt-4.1-2025-04-14",
+  "gpt-4.1-mini",
+  "gpt-4.1-mini-2025-04-14",
+]);
+
+export function resolveOpenAiChatModel(
+  model: string | undefined | null,
+): string {
+  const trimmed = model?.trim() ?? "";
+  if (!trimmed || RETIRING_OPENAI_CHAT_MODELS.has(trimmed)) {
+    return DEFAULT_OPENAI_CHAT_MODEL;
+  }
+  return trimmed;
+}
+
+export function chatCompletionPayload(
+  options: CompletionOptions,
+): Record<string, unknown> {
+  const model = resolveOpenAiChatModel(Deno.env.get("OPENAI_CHAT_MODEL"));
+  return {
+    model,
+    temperature: options.temperature ?? 0.3,
+    // gpt-6-luna defaults to reasoning effort medium, which rejects temperature.
+    // none keeps GPT-4.x-compatible temperature, JSON outputs, and latency.
+    ...(model === DEFAULT_OPENAI_CHAT_MODEL
+      ? { reasoning_effort: "none" }
+      : {}),
+    messages: [
+      { role: "system", content: options.system },
+      { role: "user", content: options.user },
+    ],
+    ...(options.jsonObject ? { response_format: { type: "json_object" } } : {}),
+    ...(options.maxTokens ? { max_completion_tokens: options.maxTokens } : {}),
+  };
+}
+
+export async function complete(
+  options: CompletionOptions,
+): Promise<CompletionResult> {
+  const payload = chatCompletionPayload(options);
+  const model = typeof payload.model === "string"
+    ? payload.model
+    : DEFAULT_OPENAI_CHAT_MODEL;
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${requiredEnv("OPENAI_API_KEY")}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      model,
-      temperature: options.temperature ?? 0.3,
-      messages: [
-        { role: "system", content: options.system },
-        { role: "user", content: options.user },
-      ],
-      ...(options.jsonObject
-        ? { response_format: { type: "json_object" } }
-        : {}),
-      ...(options.maxTokens ? { max_tokens: options.maxTokens } : {}),
-    }),
+    body: JSON.stringify(payload),
   });
   if (!response.ok) {
-    console.error("OpenAI request failed", response.status, await response.text());
+    console.error(
+      "OpenAI request failed",
+      response.status,
+      await response.text(),
+    );
     throw new HttpError(502, "AI_PROVIDER_FAILED");
   }
   const data = await response.json();
