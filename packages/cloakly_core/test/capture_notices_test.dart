@@ -5,35 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('desktop headphone reminder is visible and non-blocking', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: cloaklyZhHant,
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        localeResolutionCallback: resolveCloaklyLocale,
-        builder: cloaklyLocaleBuilder,
-        home: Scaffold(
-          body: Column(
-            children: [
-              CaptureNoticeBanner(
-                message: lookupAppLocalizations(
-                  cloaklyZhHant,
-                ).desktopHeadphoneReminder,
-              ),
-              const Text('逐字稿仍可操作'),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    expect(find.textContaining('建議戴上耳機'), findsOneWidget);
-    expect(find.text('逐字稿仍可操作'), findsOneWidget);
-  });
-
   testWidgets(
     'mobile missing-audio warning explains call and Bluetooth limits',
     (tester) async {
@@ -59,7 +30,7 @@ void main() {
     },
   );
 
-  testWidgets('English locale includes the mobile call limitation notice', (
+  testWidgets('English missing-audio warning mentions LINE and Bluetooth', (
     tester,
   ) async {
     CloaklyLocale.bind(cloaklyEn);
@@ -72,16 +43,20 @@ void main() {
         localeResolutionCallback: resolveCloaklyLocale,
         builder: cloaklyLocaleBuilder,
         home: Scaffold(
-          body: CaptureNoticeBanner(
-            message: lookupAppLocalizations(cloaklyEn).mobileCallCaptureNotice,
-            icon: Icons.phone_iphone_outlined,
+          body: AudioMissingBanner(
+            message: lookupAppLocalizations(
+              cloaklyEn,
+            ).mobileAudioMissingWarning,
           ),
         ),
       ),
     );
 
+    expect(
+      find.textContaining('No microphone audio is arriving'),
+      findsOneWidget,
+    );
     expect(find.textContaining('LINE or phone call'), findsOneWidget);
     expect(find.textContaining('Bluetooth headset'), findsOneWidget);
-    expect(find.textContaining('desktop app'), findsOneWidget);
   });
 }

@@ -1,6 +1,5 @@
 import 'package:cloakly_core/features/session/session_controller.dart';
 import 'package:cloakly_core/l10n/cloakly_locale.dart';
-import 'package:cloakly_core/state/providers.dart';
 import 'package:cloakly_core/widgets/capture_notices.dart';
 import 'package:cloakly_core/widgets/meeting_widgets.dart';
 import 'package:flutter/material.dart';
@@ -141,13 +140,6 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                   ),
                 if (session.audioWarning != null)
                   AudioMissingBanner(message: session.audioWarning!),
-                if (session.captureNotice != null)
-                  CaptureNoticeBanner(
-                    message: session.captureNotice!,
-                    icon: ref.watch(mobileCapturePlatformProvider)
-                        ? Icons.phone_iphone_outlined
-                        : Icons.headphones_outlined,
-                  ),
                 if (session.isDemo)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),

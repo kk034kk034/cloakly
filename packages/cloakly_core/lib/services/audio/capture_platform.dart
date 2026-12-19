@@ -6,7 +6,4 @@ import 'package:flutter/foundation.dart';
 /// depending on the host OS.
 class CapturePlatform {
   static bool get isMobile => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
-
-  static bool get isDesktop =>
-      !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
 }

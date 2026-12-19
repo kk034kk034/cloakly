@@ -753,18 +753,6 @@ abstract class AppLocalizations {
   /// **'手機無法擷取會議裡的對方聲音，請用電腦版。'**
   String get phoneNoRemoteAudio;
 
-  /// No description provided for @desktopHeadphoneReminder.
-  ///
-  /// In zh_Hant, this message translates to:
-  /// **'建議戴上耳機再開線上會議。若用喇叭播放，對方的聲音可能從麥克風被收成「我」，和系統聲音裡的「對方」重複。'**
-  String get desktopHeadphoneReminder;
-
-  /// No description provided for @mobileCallCaptureNotice.
-  ///
-  /// In zh_Hant, this message translates to:
-  /// **'手機無法在 LINE 或電話通話中擷取對方的聲音。通話時若使用藍牙耳機，系統也可能讓其他 App 無法使用麥克風，兩邊都錄不到。線上會議請改用電腦版。'**
-  String get mobileCallCaptureNotice;
-
   /// No description provided for @mobileAudioMissingWarning.
   ///
   /// In zh_Hant, this message translates to:

@@ -371,14 +371,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneNoRemoteAudio => '手機無法擷取會議裡的對方聲音，請用電腦版。';
 
   @override
-  String get desktopHeadphoneReminder =>
-      '建議戴上耳機再開線上會議。若用喇叭播放，對方的聲音可能從麥克風被收成「我」，和系統聲音裡的「對方」重複。';
-
-  @override
-  String get mobileCallCaptureNotice =>
-      '手機無法在 LINE 或電話通話中擷取對方的聲音。通話時若使用藍牙耳機，系統也可能讓其他 App 無法使用麥克風，兩邊都錄不到。線上會議請改用電腦版。';
-
-  @override
   String get mobileAudioMissingWarning =>
       '目前沒有收到麥克風聲音。LINE／電話通話或藍牙耳機可能讓其他 App 無法使用麥克風。畫面仍顯示錄音中，但逐字稿可能是空的。聲音恢復後這則提醒會自動消失。';
 
@@ -1909,14 +1901,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get phoneNoRemoteAudio => '手機無法擷取會議裡的對方聲音，請用電腦版。';
-
-  @override
-  String get desktopHeadphoneReminder =>
-      '建議戴上耳機再開線上會議。若用喇叭播放，對方的聲音可能從麥克風被收成「我」，和系統聲音裡的「對方」重複。';
-
-  @override
-  String get mobileCallCaptureNotice =>
-      '手機無法在 LINE 或電話通話中擷取對方的聲音。通話時若使用藍牙耳機，系統也可能讓其他 App 無法使用麥克風，兩邊都錄不到。線上會議請改用電腦版。';
 
   @override
   String get mobileAudioMissingWarning =>

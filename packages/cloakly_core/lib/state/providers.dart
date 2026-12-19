@@ -46,10 +46,6 @@ final mobileCapturePlatformProvider = Provider<bool>(
   (ref) => CapturePlatform.isMobile,
 );
 
-final desktopCapturePlatformProvider = Provider<bool>(
-  (ref) => CapturePlatform.isDesktop,
-);
-
 /// Drops an in-flight hosted authorization so a timed-out reservation is released.
 typedef SessionAuthorizationControl = void Function();
 

@@ -5,7 +5,6 @@ import 'package:cloakly_core/l10n/cloakly_locale.dart';
 import 'package:cloakly_core/features/settings/theme_mode_setting.dart';
 import 'package:cloakly_core/state/project_provider.dart';
 import 'package:cloakly_core/state/providers.dart';
-import 'package:cloakly_core/widgets/capture_notices.dart';
 import 'package:cloakly_core/widgets/project_question_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,35 +91,12 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               const Divider(height: 1),
-              const _CaptureStartNotice(),
               const _StartMeetingBar(),
             ],
           );
         },
       ),
     );
-  }
-}
-
-class _CaptureStartNotice extends ConsumerWidget {
-  const _CaptureStartNotice();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    if (ref.watch(mobileCapturePlatformProvider)) {
-      return CaptureNoticeBanner(
-        message: l10n.mobileCallCaptureNotice,
-        icon: Icons.phone_iphone_outlined,
-      );
-    }
-    final captureSystemAudio = ref.watch(
-      settingsProvider.select((settings) => settings.captureSystemAudio),
-    );
-    if (ref.watch(desktopCapturePlatformProvider) && captureSystemAudio) {
-      return CaptureNoticeBanner(message: l10n.desktopHeadphoneReminder);
-    }
-    return const SizedBox.shrink();
   }
 }
 
@@ -251,7 +227,6 @@ class _UnassignedBody extends StatelessWidget {
           ),
         ),
         const Divider(height: 1),
-        const _CaptureStartNotice(),
         const _StartMeetingBar(),
       ],
     );

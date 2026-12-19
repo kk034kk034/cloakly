@@ -61,7 +61,6 @@ class SessionState {
     required this.busyHint,
     required this.systemAudioOn,
     this.systemAudioHint,
-    this.captureNotice,
     this.audioWarning,
     this.projectName,
     this.startedAt,
@@ -81,7 +80,6 @@ class SessionState {
   final bool busyHint;
   final bool systemAudioOn;
   final String? systemAudioHint;
-  final String? captureNotice;
   final String? audioWarning;
   final String? projectName;
   final DateTime? startedAt;
@@ -104,7 +102,6 @@ class SessionState {
     busyHint: false,
     systemAudioOn: false,
     systemAudioHint: null,
-    captureNotice: null,
     audioWarning: null,
     projectName: null,
     startedAt: null,
@@ -125,7 +122,6 @@ class SessionState {
     bool? busyHint,
     bool? systemAudioOn,
     String? systemAudioHint,
-    String? captureNotice,
     String? audioWarning,
     String? projectName,
     DateTime? startedAt,
@@ -148,7 +144,6 @@ class SessionState {
       busyHint: busyHint ?? this.busyHint,
       systemAudioOn: systemAudioOn ?? this.systemAudioOn,
       systemAudioHint: systemAudioHint ?? this.systemAudioHint,
-      captureNotice: captureNotice ?? this.captureNotice,
       audioWarning: clearAudioWarning
           ? null
           : (audioWarning ?? this.audioWarning),
@@ -438,7 +433,6 @@ class SessionController extends Notifier<SessionState> {
           systemOn: systemOn,
           fallback: systemHint,
         ),
-        captureNotice: _captureNotice(systemOn: systemOn, isDemo: isDemo),
         audioWarning: null,
         projectName: project?.name,
         startedAt: liveAt,
@@ -614,18 +608,6 @@ class SessionController extends Notifier<SessionState> {
       return '$prefix${l10n.streamHintRoom}';
     }
     return fallback;
-  }
-
-  String? _captureNotice({required bool systemOn, required bool isDemo}) {
-    if (isDemo) return null;
-    final l10n = CloaklyLocale.strings;
-    if (ref.read(mobileCapturePlatformProvider)) {
-      return l10n.mobileCallCaptureNotice;
-    }
-    if (systemOn && ref.read(desktopCapturePlatformProvider)) {
-      return l10n.desktopHeadphoneReminder;
-    }
-    return null;
   }
 
   void _onMicStreamInterrupted() {
