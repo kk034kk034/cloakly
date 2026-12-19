@@ -46,6 +46,8 @@ class _Audio implements MeetingAudioCapture {
     required String wavPath,
     required void Function(Uint8List pcm) onPcm,
     required void Function() onUtteranceEnd,
+    void Function(Object error)? onError,
+    void Function()? onDone,
   }) async {
     probe.log.add('record');
     if (chunks != null) {

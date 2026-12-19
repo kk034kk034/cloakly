@@ -1,6 +1,7 @@
 import 'package:cloakly_core/data/db/app_database.dart';
 import 'package:cloakly_core/l10n/cloakly_locale.dart';
 import 'package:cloakly_core/services/audio/audio_capture_service.dart';
+import 'package:cloakly_core/services/audio/capture_platform.dart';
 import 'package:cloakly_core/data/models/models.dart';
 import 'package:cloakly_core/data/repositories/meeting_repository.dart';
 import 'package:cloakly_core/data/repositories/settings_repository.dart';
@@ -39,6 +40,14 @@ final sessionUsageReporterProvider = Provider<SessionUsageReporter?>(
 
 final meetingAudioCaptureProvider = Provider<MeetingAudioCapture>(
   (ref) => AudioCaptureService(),
+);
+
+final mobileCapturePlatformProvider = Provider<bool>(
+  (ref) => CapturePlatform.isMobile,
+);
+
+final desktopCapturePlatformProvider = Provider<bool>(
+  (ref) => CapturePlatform.isDesktop,
 );
 
 /// Drops an in-flight hosted authorization so a timed-out reservation is released.

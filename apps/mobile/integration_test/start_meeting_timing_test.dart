@@ -71,6 +71,8 @@ class _FakeAudio implements MeetingAudioCapture {
     required String wavPath,
     required void Function(Uint8List pcm) onPcm,
     required void Function() onUtteranceEnd,
+    void Function(Object error)? onError,
+    void Function()? onDone,
   }) async {
     _mark('mic.start');
     onPcm(Uint8List(320));

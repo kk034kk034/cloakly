@@ -391,6 +391,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'This phone cannot capture the other side of a call. Use the desktop app.';
 
   @override
+  String get desktopHeadphoneReminder =>
+      'Use headphones for online meetings. If the other person plays through speakers, their voice can leak into the microphone and be labeled “Me” as well as the system-audio speaker.';
+
+  @override
+  String get mobileCallCaptureNotice =>
+      'This phone cannot capture the other person\'s voice during a LINE or phone call. A Bluetooth headset on a call may also keep other apps from using the microphone, so neither side is recorded. Use the desktop app for online meetings.';
+
+  @override
+  String get mobileAudioMissingWarning =>
+      'No microphone audio is arriving. A LINE or phone call, or a Bluetooth headset, may be blocking other apps from the mic. The screen still looks like it is recording, but the transcript may stay empty. This warning clears automatically when audio returns.';
+
+  @override
   String get streamHintRemote =>
       'Live transcript: you are “Me”, and other people stay separated on the same connection. Gray text and speaker labels may still change.';
 

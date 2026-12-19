@@ -212,6 +212,10 @@ class MeetingRepository {
     );
   }
 
+  Future<void> deleteLine(String id) async {
+    await _db.db.delete('transcript_lines', where: 'id = ?', whereArgs: [id]);
+  }
+
   Future<void> replaceLines(
     String meetingId,
     List<TranscriptLine> lines,
