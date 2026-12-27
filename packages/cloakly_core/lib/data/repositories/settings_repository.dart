@@ -13,7 +13,9 @@ class SettingsRepository {
       transcriptionTerms: prefs.getString('${_prefix}transcriptionTerms') ?? '',
       openaiApiKey:
           prefs.getString('${_prefix}openaiApiKey') ?? defaults.openaiApiKey,
-      chatModel: prefs.getString('${_prefix}chatModel') ?? defaults.chatModel,
+      chatModel: resolveOpenAiChatModel(
+        prefs.getString('${_prefix}chatModel') ?? defaults.chatModel,
+      ),
       language: prefs.getString('${_prefix}language') ?? defaults.language,
       personalContext:
           prefs.getString('${_prefix}personalContext') ??

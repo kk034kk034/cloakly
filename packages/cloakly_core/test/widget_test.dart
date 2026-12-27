@@ -141,12 +141,22 @@ void main() {
 
   test('AI 用量依模型計算美元與台幣估計', () {
     const usage = AiUsage(
+      model: 'gpt-6-luna',
+      inputTokens: 8000,
+      outputTokens: 900,
+    );
+    expect(usage.estimatedUsd, closeTo(0.00125, 0.0000001));
+    expect(usage.display, contains('輸入 8000 tokens'));
+    expect(usage.display, contains('NT\$0.040'));
+  });
+
+  test('舊 GPT-4o mini 用量仍可用歷史單價估計', () {
+    const usage = AiUsage(
       model: 'gpt-4o-mini',
       inputTokens: 8000,
       outputTokens: 900,
     );
     expect(usage.estimatedUsd, closeTo(0.00174, 0.0000001));
-    expect(usage.display, contains('輸入 8000 tokens'));
     expect(usage.display, contains('NT\$0.055'));
   });
 

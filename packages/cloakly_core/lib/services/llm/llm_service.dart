@@ -43,6 +43,7 @@ class AiUsage {
 
   double? get estimatedUsd {
     final prices = switch (model) {
+      'gpt-6-luna' => (0.10, 0.50),
       'gpt-4o-mini' || 'gpt-4o-mini-2024-07-18' => (0.15, 0.60),
       'gpt-4o' || 'gpt-4o-2024-08-06' || 'gpt-4o-2024-11-20' => (2.50, 10.00),
       _ => null,
@@ -60,12 +61,7 @@ class AiUsage {
             'US\$${usd.toStringAsFixed(5)}',
             'NT\$${(usd * 31.8).toStringAsFixed(3)}',
           );
-    return l10n.usageDisplay(
-      model,
-      inputTokens,
-      outputTokens,
-      cost,
-    );
+    return l10n.usageDisplay(model, inputTokens, outputTokens, cost);
   }
 
   Map<String, Object?> toJson() => {
@@ -154,18 +150,14 @@ class DirectAiService implements AiService {
     }
 
     final uri = Uri.parse('$openaiApiBaseUrl/chat/completions');
-    final body = <String, dynamic>{
-      'model': settings.chatModel,
-      'temperature': temperature,
-      'messages': [
-        {'role': 'system', 'content': system},
-        {'role': 'user', 'content': user},
-      ],
-    };
-    if (maxTokens != null) body['max_tokens'] = maxTokens;
-    if (jsonObject) {
-      body['response_format'] = {'type': 'json_object'};
-    }
+    final body = openAiChatCompletionBody(
+      model: settings.chatModel,
+      system: system,
+      user: user,
+      temperature: temperature,
+      jsonObject: jsonObject,
+      maxTokens: maxTokens,
+    );
     final response = await http.post(
       uri,
       headers: {
@@ -188,7 +180,9 @@ class DirectAiService implements AiService {
       usage: usage == null
           ? null
           : AiUsage(
-              model: json['model'] as String? ?? settings.chatModel,
+              model:
+                  json['model'] as String? ??
+                  resolveOpenAiChatModel(settings.chatModel),
               inputTokens: (usage['prompt_tokens'] as num?)?.toInt() ?? 0,
               outputTokens: (usage['completion_tokens'] as num?)?.toInt() ?? 0,
             ),
@@ -333,6 +327,34 @@ $transcript
     final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
     return '$m:$s';
   }
+}
+
+/// Chat Completions payload for GPT-4.x → GPT-6 Luna migration.
+///
+/// `gpt-6-luna` defaults to reasoning effort `medium`, which rejects
+/// `temperature`. Setting `reasoning_effort` to `none` keeps the existing
+/// temperature, JSON object, and latency profile. `max_tokens` is sent as
+/// `max_completion_tokens`.
+Map<String, dynamic> openAiChatCompletionBody({
+  required String model,
+  required String system,
+  required String user,
+  required double temperature,
+  bool jsonObject = false,
+  int? maxTokens,
+}) {
+  final resolved = resolveOpenAiChatModel(model);
+  return <String, dynamic>{
+    'model': resolved,
+    'temperature': temperature,
+    if (resolved == openaiChatModel) 'reasoning_effort': 'none',
+    'messages': [
+      {'role': 'system', 'content': system},
+      {'role': 'user', 'content': user},
+    ],
+    if (jsonObject) 'response_format': {'type': 'json_object'},
+    'max_completion_tokens': ?maxTokens,
+  };
 }
 
 /// Backward-compatible name for integrations that still import LlmService.

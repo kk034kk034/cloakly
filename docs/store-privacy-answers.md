@@ -8,7 +8,7 @@
 
 - 帳號是 Supabase Email／密碼，必須確認信箱。沒有社群登入。
 - 麥克風音訊留在手機，並以即時 WebSocket 送到 Soniox。不會把音訊檔放進 Cloakly 的資料庫，也不會把音訊送給 OpenAI。
-- 逐字稿、筆記、會議紀錄、專案索引存在手機。使用 AI 功能時，文字摘錄經後端送到 OpenAI Chat Completions（預設 `gpt-4o-mini`）。
+- 逐字稿、筆記、會議紀錄、專案索引存在手機。使用 AI 功能時，文字摘錄經後端送到 OpenAI Chat Completions（預設 `gpt-6-luna`）。
 - 裝置識別：iOS 為 IDFV，Android 為 `ANDROID_ID`。資料庫只存 SHA-256。用途是免費額度，不是廣告。
 - 訂閱經 RevenueCat。App User ID 是 Supabase 使用者 UUID，並會 `setEmail`。卡號不進 Cloakly。
 - 沒有定位、相機、相簿、通訊錄、廣告 SDK、分析 SDK、當機 SDK。

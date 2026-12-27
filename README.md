@@ -48,7 +48,7 @@ repo 根目錄現在是 Dart workspace，沒有 `lib/main.dart`，所以在 `C:\
 
 ## 金鑰（選填，但真實轉寫與提示需要）
 
-桌面版到 App 內「設定」填入 **Soniox API 金鑰**，啟用多人即時轉寫；選擇中文、中英混合、英文或自動，並填入專有名詞。**OpenAI API 金鑰**另用於回答建議與會議摘要（預設 `gpt-4o-mini`）。只有 Soniox 金鑰仍可錄音、轉寫、存筆記；沒有 OpenAI 時保留本機逐字稿，不產生 AI 摘要。兩種金鑰都沒有才是示範模式。
+桌面版到 App 內「設定」填入 **Soniox API 金鑰**，啟用多人即時轉寫；選擇中文、中英混合、英文或自動，並填入專有名詞。**OpenAI API 金鑰**另用於回答建議與會議摘要（預設 `gpt-6-luna`）。只有 Soniox 金鑰仍可錄音、轉寫、存筆記；沒有 OpenAI 時保留本機逐字稿，不產生 AI 摘要。兩種金鑰都沒有才是示範模式。
 
 桌面版保留自備金鑰模式。手機版需要 Supabase URL／publishable key 與 RevenueCat 公開 SDK key，設定方式見 [`apps/mobile/README.md`](apps/mobile/README.md)。Soniox、OpenAI 與 RevenueCat 的伺服器金鑰只存在 Supabase Secrets。
 
